@@ -1,0 +1,123 @@
+{
+  "theme": "hybrid",
+  "photo": "posts/ael_apollon_split.jpg",
+  "team": {
+    "name": "ΝΤΕΡΜΠΙ",
+    "color": [110, 120, 140],
+    "crest": "assets/ael_crest.png"
+  },
+  "caption_case": "as_is",
+  "tail": 0.6,
+  "elevenlabs_language": "el",
+  "hook": {
+    "text": "Αέλ και Απόλλωνας, την Κυριακή η Λεμεσός παίζει το δικό της ντέρμπι!"
+  },
+  "hook_photo": "posts/ael_apollon_split.jpg",
+  "hook_focus": [0.5, 0.45],
+  "hook_replace": {"Αέλ": "ΑΕΛ"},
+  "hook_accent": ["ΑΕΛ", "Απόλλωνας", "ντέρμπι"],
+  "lines": [
+    "Κυριακή, έξι Δεκεμβρίου, στις επτά το απόγευμα, στο Αλφαμέγα.",
+    "Η Αέλ έχει είκοσι τρεις βαθμούς, ο Απόλλωνας είκοσι δύο. Τους χωρίζει μόλις ένας βαθμός!",
+    "Στο προηγούμενο ντέρμπι, τον Μάρτιο, η Αέλ προηγήθηκε, αλλά ο Απόλλωνας το γύρισε με δύο γκολ σε δύο λεπτά, και νίκησε δύο ένα!",
+    "Ο Απόλλωνας έρχεται από τεσσάρα στην Ομόνοια Αραδίππου, και η Αέλ από ισοπαλία με την ΑΕΚ.",
+    "Ενενήντα λεπτά, και μόνο τρία σημεία μετράνε: ο Άσσος, το Χι, και το Διπλό!"
+  ],
+  "cta": "Γράψε στα σχόλια το δικό σου σημείο, και κάνε φόλοου στο Κουπονάκι για περισσότερα!",
+  "caption_replace": {
+    "Αέλ": "ΑΕΛ",
+    "έξι Δεκεμβρίου": "6 Δεκεμβρίου",
+    "επτά το απόγευμα": "19:00",
+    "είκοσι τρεις": "23",
+    "είκοσι δύο": "22",
+    "ένας βαθμός": "1 βαθμός",
+    "δύο γκολ": "2 γκολ",
+    "δύο λεπτά": "2 λεπτά",
+    "δύο ένα": "2-1",
+    "τεσσάρα": "4-0",
+    "Ενενήντα": "90",
+    "Χι": "Χ",
+    "φόλοου": "follow",
+    "Κουπονάκι": "Kouponaki"
+  },
+  "scenes": [
+    {
+      "type": "date",
+      "backdrop": "posts/ael_apollon_split.jpg",
+      "label": "13η ΑΓΩΝΙΣΤΙΚΗ · ΑΛΦΑΜΕΓΑ",
+      "day": "6",
+      "month": "Δεκεμβρίου",
+      "year": "19:00",
+      "day_at": {"word": "έξι"},
+      "month_at": {"word": "δεκεμβρίου"},
+      "year_at": {"word": "επτά"},
+      "year_end": {"word": "απόγευμα", "edge": "end"},
+      "photo_card": "posts/apollon_fans_2026_12.jpg",
+      "photo_at": {"word": "αλφαμέγα"},
+      "photo_x": 820,
+      "photo_y": 450,
+      "photo_rot": 6,
+      "photo_width": 320
+    },
+    {
+      "type": "stats",
+      "photo": "posts/ael_player_2026_12.jpg",
+      "focus": [0.5, 0.3],
+      "ph": 980,
+      "pill": "ΒΑΘΜΟΙ · ΜΕΤΑ ΤΗ 12η ΑΓΩΝΙΣΤΙΚΗ",
+      "pill_at": 0.0,
+      "items": [
+        {"value": 23, "label": "ΒΑΘΜΟΙ ΑΕΛ", "color": "yellow", "hero": true, "at": {"word": "είκοσι"}},
+        {"value": 22, "label": "ΒΑΘΜΟΙ ΑΠΟΛΛΩΝΑ", "color": "lime", "at": {"word": "είκοσι", "nth": 1}}
+      ]
+    },
+    {
+      "type": "fact",
+      "photo": "posts/apollon_shot_2026_12.jpg",
+      "captions": false,
+      "words_style": "chunky",
+      "crest_y": 560,
+      "y": 790,
+      "crests": ["assets/ael_crest.png", "assets/apollon_crest.png"],
+      "crest_at": 0.0,
+      "mascots": ["assets/ael_mascot.png", "assets/apollon_mascot.png"],
+      "mascot_at": {"word": "γύρισε"},
+      "words": [
+        {"text": "8 ΜΑΡΤΙΟΥ", "color": "white", "max_size": 130, "at": {"word": "μάρτιο"}},
+        {"text": "ΑΠΟΛΛΩΝ 2-1 ΑΕΛ", "color": "green", "max_size": 130, "at": {"word": "νίκησε"}}
+      ],
+      "stamp": {"text": "ΑΝΑΤΡΟΠΗ!", "at": {"word": "γύρισε"}, "x": 790, "y": 380, "rotate": 10}
+    },
+    {
+      "type": "gallery",
+      "label": {"text": "Η ΜΟΡΦΗ ΤΩΝ ΔΥΟ ΟΜΑΔΩΝ", "at": 0.0},
+      "photos": [
+        {"photo": "posts/apollon_goal_2026_12.jpg", "at": 0.0, "focus": [0.5, 0.5]},
+        {"photo": "posts/ael_aek_2026_12.jpg", "at": {"word": "ισοπαλία"}, "focus": [0.3, 0.5]}
+      ],
+      "stickers": [
+        {"text": "ΑΠΟΛΛΩΝ 4-0", "at": {"word": "τεσσάρα"}, "x": 515, "y": 1130, "rotate": -4, "max_size": 110},
+        {"text": "ΑΕΛ 1-1 ΑΕΚ", "at": {"word": "ισοπαλία"}, "x": 515, "y": 1310, "rotate": 4, "max_size": 110}
+      ]
+    },
+    {
+      "type": "fact",
+      "photo": "posts/ael_player_2026_12.jpg",
+      "captions": false,
+      "words_style": "chunky",
+      "crest_y": 560,
+      "y": 790,
+      "crests": ["assets/ael_crest.png", "assets/apollon_crest.png"],
+      "mascots": ["assets/ael_mascot.png", "assets/apollon_mascot.png"],
+      "words": [
+        {"text": "1 · ΑΕΛ", "color": "yellow", "max_size": 150, "at": {"word": "άσσος"}},
+        {"text": "Χ · ΙΣΟΠΑΛΙΑ", "color": "white", "max_size": 150, "at": {"word": "χι"}},
+        {"text": "2 · ΑΠΟΛΛΩΝ", "color": "green", "max_size": 150, "at": {"word": "διπλό"}}
+      ],
+      "mascot_at": {"word": "λεπτά"},
+      "confetti_at": {"word": "διπλό"},
+      "stamp": {"text": "ΝΤΕΡΜΠΙ!", "at": {"word": "ενενήντα"}, "x": 790, "y": 380, "rotate": 10}
+    }
+  ],
+  "end": {"photo": "posts/apollon_fans_2026_12.jpg"}
+}
