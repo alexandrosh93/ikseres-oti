@@ -1,0 +1,112 @@
+{
+  "theme": "hybrid",
+  "photo": "posts/tsireio_derby_action.jpg",
+  "team": {"name": "ΝΤΕΡΜΠΙ", "color": [110, 120, 140], "crest": "assets/ael_crest.png"},
+  "caption_case": "as_is",
+  "tail": 0.6,
+  "elevenlabs_language": "el",
+  "hook": {"text": "Αέλ και Απόλλωνας έπαιξαν εκατόν είκοσι επτά ντέρμπι στο ίδιο γήπεδο!"},
+  "hook_photo": "posts/tsireio_derby_action.jpg",
+  "hook_focus": [0.5, 0.4],
+  "hook_replace": {"Αέλ": "ΑΕΛ", "εκατόν είκοσι επτά": "127"},
+  "hook_accent": ["ΑΕΛ", "Απόλλωνας", "127"],
+  "lines": [
+    "Από το χίλια εννιακόσια εβδομήντα πέντε μέχρι το δύο χιλιάδες είκοσι δύο, μοιράστηκαν το Τσίρειο: η Αέλ στην ανατολική κερκίδα, ο Απόλλωνας στη δυτική.",
+    "Ο Απόλλωνας νίκησε σαράντα οκτώ φορές, η Αέλ σαράντα, και τριάντα εννιά έληξαν ισόπαλα.",
+    "Εκεί έγιναν και δύο τελικοί κυπέλλου: το χίλια εννιακόσια ογδόντα επτά κέρδισε η Αέλ ένα μηδέν, και είκοσι έξι χρόνια αργότερα ο Απόλλωνας δύο ένα, στην παράταση!",
+    "Το πιο γκολαρισμένο ντέρμπι εκεί, την πρώτη Σεπτεμβρίου του δύο χιλιάδες επτά, τελείωσε Απόλλωνας τέσσερα, Αέλ τρία!",
+    "Και την Κυριακή, το ντέρμπι ξαναγράφει ιστορία στο Αλφαμέγα!"
+  ],
+  "cta": "Γράψε στα σχόλια το σκορ που προβλέπεις, και κάνε φόλοου στο Κουπονάκι για περισσότερα!",
+  "caption_replace": {
+    "Αέλ": "ΑΕΛ",
+    "χίλια εννιακόσια εβδομήντα πέντε": "1975",
+    "δύο χιλιάδες είκοσι δύο": "2022",
+    "χίλια εννιακόσια ογδόντα επτά": "1987",
+    "δύο χιλιάδες επτά": "2007",
+    "σαράντα οκτώ": "48",
+    "σαράντα": "40",
+    "τριάντα εννιά": "39",
+    "είκοσι έξι": "26",
+    "ένα μηδέν": "1-0",
+    "δύο ένα": "2-1",
+    "τέσσερα": "4",
+    "τρία": "3",
+    "πρώτη Σεπτεμβρίου": "1 Σεπτεμβρίου",
+    "φόλοου": "follow",
+    "Κουπονάκι": "Kouponaki"
+  },
+  "scenes": [
+    {
+      "type": "gallery",
+      "label": {"text": "ΤΣΙΡΕΙΟ · 1975–2022", "at": 0.0},
+      "photos": [
+        {"photo": "posts/tsireio_old_crowd.jpg", "at": 0.0, "focus": [0.5, 0.45]},
+        {"photo": "posts/tsireio_ael_east.jpg", "at": {"word": "ανατολική"}, "focus": [0.5, 0.5]},
+        {"photo": "posts/tsireio_apollon_west.jpg", "at": {"word": "δυτική"}, "focus": [0.5, 0.5]}
+      ],
+      "stickers": [
+        {"text": "ΕΝΑ ΓΗΠΕΔΟ, ΔΥΟ ΚΕΡΚΙΔΕΣ", "at": {"word": "μοιράστηκαν"}, "x": 515, "y": 1150, "rotate": -4, "max_size": 100}
+      ]
+    },
+    {
+      "type": "stats",
+      "photo": "posts/tsireio_derby_action.jpg",
+      "focus": [0.5, 0.45],
+      "ph": 980,
+      "pill": "127 ΝΤΕΡΜΠΙ ΣΤΟ ΤΣΙΡΕΙΟ",
+      "pill_at": 0.0,
+      "items": [
+        {"value": 48, "label": "ΝΙΚΕΣ ΑΠΟΛΛΩΝΑ", "color": "lime", "hero": true, "at": {"word": "οκτώ"}},
+        {"value": 40, "label": "ΝΙΚΕΣ ΑΕΛ", "color": "yellow", "at": {"word": "σαράντα", "nth": 1}},
+        {"value": 39, "label": "ΙΣΟΠΑΛΙΕΣ", "color": "white", "at": {"word": "εννιά"}}
+      ]
+    },
+    {
+      "type": "fact",
+      "photo": "posts/tsireio_old_crowd.jpg",
+      "captions": false,
+      "words_style": "chunky",
+      "crest_y": 560,
+      "y": 790,
+      "crests": ["assets/ael_crest.png", "assets/apollon_crest.png"],
+      "vs": "·",
+      "words": [
+        {"text": "1987 · ΑΕΛ 1-0", "color": "yellow", "max_size": 130, "at": {"word": "κέρδισε"}},
+        {"text": "+26 ΧΡΟΝΙΑ · ΑΠΟΛΛΩΝ 2-1", "color": "green", "max_size": 110, "at": {"word": "αργότερα"}}
+      ],
+      "stamp": {"text": "ΔΥΟ ΤΕΛΙΚΟΙ!", "at": {"word": "παράταση"}, "x": 790, "y": 380, "rotate": 10}
+    },
+    {
+      "type": "fact",
+      "photo": "posts/tsireio_derby_action.jpg",
+      "captions": false,
+      "words_style": "chunky",
+      "crest_y": 560,
+      "y": 790,
+      "crests": ["assets/ael_crest.png", "assets/apollon_crest.png"],
+      "mascots": ["assets/ael_mascot.png", "assets/apollon_mascot.png"],
+      "mascot_at": {"word": "γκολαρισμένο"},
+      "words": [
+        {"text": "1 ΣΕΠΤΕΜΒΡΙΟΥ 2007", "color": "white", "max_size": 110, "at": {"word": "σεπτεμβρίου"}},
+        {"text": "ΑΠΟΛΛΩΝ 4-3 ΑΕΛ", "color": "green", "max_size": 130, "at": {"word": "τέσσερα"}}
+      ],
+      "confetti_at": {"word": "τρία"}
+    },
+    {
+      "type": "fact",
+      "photo": "posts/ael_apollon_split.jpg",
+      "captions": false,
+      "words_style": "chunky",
+      "crest_y": 560,
+      "y": 790,
+      "crests": ["assets/ael_crest.png", "assets/apollon_crest.png"],
+      "words": [
+        {"text": "ΚΥΡΙΑΚΗ · 19:00", "color": "white", "max_size": 130, "at": {"word": "κυριακή"}},
+        {"text": "ΑΛΦΑΜΕΓΑ", "color": "green", "max_size": 150, "at": {"word": "αλφαμέγα"}}
+      ],
+      "stamp": {"text": "ΝΤΕΡΜΠΙ!", "at": {"word": "ιστορία"}, "x": 790, "y": 380, "rotate": 10}
+    }
+  ],
+  "end": {"photo": "posts/tsireio_apollon_west.jpg"}
+}
