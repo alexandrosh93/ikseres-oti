@@ -238,3 +238,33 @@ def helix(fr, t, y, amount=1):
             np.asarray(fr.convert("RGB")), 1, cv2.resize(im, (W, H)), amount, 0
         )
     ).convert("RGBA")
+
+
+@lru_cache(2)
+def ticket(winner=False):
+    """Match the two clubs' shared ticket to the final reveal."""
+    im = Image.new("RGBA", (875, 344))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, 874, 343), 28, WHITE)
+    d.rounded_rectangle((0, 0, 655, 343), 28, BLUE if winner else LIME)
+    d.rectangle((600, 0, 664, 343), BLUE if winner else LIME)
+    for y in range(34, 310, 21):
+        d.line((664, y, 664, y + 9), DARK, width=4)
+    for y in (0, 344):
+        d.ellipse((635, y - 28, 693, y + 28), fill=(0, 0, 0, 0))
+
+    def ink(x, y, txt, size, f=1):
+        im.alpha_composite(title(txt, size, DARK, f), (x, y))
+
+    ink(42, 36, "UEFA CONFERENCE LEAGUE", 34)
+    d.line((42, 86, 614, 86), DARK, width=4)
+    ink(42, 124, "ΠΑΦΟΣ" if winner else "ΦΑΣΗ ΤΩΝ", 115, 0)
+    ink(42, 259, "ΠΡΟΚΡΙΣΗ" if winner else "ΕΝΑ ΕΙΣΙΤΗΡΙΟ", 44)
+    ink(693, 70, "16", 134)
+    rng = np.random.default_rng(16)
+    x = 698
+    while x < 843:
+        width = int(rng.integers(1, 6))
+        d.rectangle((x, 222, x + width, 289), DARK)
+        x += width + int(rng.integers(3, 8))
+    return im

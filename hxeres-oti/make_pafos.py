@@ -32,6 +32,7 @@ from pafos_graphics import (
     title,
     font,
     crest,
+    ticket,
     chronograph,
     helix,
     football,
@@ -246,7 +247,7 @@ def drawscore(fr, t, start, first, a, b, stamp, label, c):
     y = 1160 + (1 - r) * 70
     order = [1, 0] if first else [0, 1]
     for i, side in enumerate(order):
-        x = [193, 887][i] + (1 - r) * (i * 2 - 1) * 126
+        x = [193, 887][i] + (1 - r) * (i * 2 - 1) * 55
         place(fr, crest(side, 183), x, y - 8, 0.89 + 0.11 * r)
         say(fr, TEAM[side], x, y + 128, 46, COLORS[side], slant=0.06)
     say(fr, "–", 540, y - 6, 99, WHITE, slant=0, f=1)
@@ -259,7 +260,7 @@ def drawscore(fr, t, start, first, a, b, stamp, label, c):
             306,
             WHITE,
             f=1,
-            z=1 + 0.22 * math.exp(-11 * u),
+            z=1 + 0.09 * math.exp(-11 * u),
             slant=0.04,
         )
     if label:
@@ -322,7 +323,8 @@ class Derby(Hybrid):
         self.tcol = cfg["team"]["color"]
         self._plates = {}
         self.intro = Intro()
-        self.t_end = 36.32
+        self.t_end = cfg["shots"][-1][0]
+        self.cues = cfg["cues"]
         self.total = cfg["duration"]
         self.vo = [cfg["cta"]]
         self.events = []
@@ -340,11 +342,13 @@ class Derby(Hybrid):
             assert len(s.split()) == len(ts) + 1, s
 
     def at(self, line, cue):
-        return {"σχόλια": 36.98, "φόλοου": 38.93}[cue["word"]]
+        return {"σχόλια": self.cues["comment"], "φόλοου": self.cues["follow"]}[
+            cue["word"]
+        ]
 
     def subtitles(self, fr, t):
         st, s, *ts = self.subs[bisect.bisect_right(self.times, t) - 1]
-        if t >= 40.92:
+        if t >= self.total - 0.57:
             return
         i = bisect.bisect_right(ts, t)
         p = ease_in((t - st) / 0.155)
@@ -364,32 +368,34 @@ class Derby(Hybrid):
         if t >= self.t_end:
             fr = Image.new("RGBA", (W, H), DARK)
             self.outro(fr, t)
-            if t < 38.67:
-                a = ease_in((t - 36.34) / 0.35) * (1 - ease((t - 38.34) / 0.33))
+            if t < self.cues["follow"] - 0.26:
+                a = ease_in((u - 0.02) / 0.35) * (
+                    1 - ease((t - self.cues["follow"] + 0.59) / 0.33)
+                )
                 say(fr, "ΠΟΥ ΕΙΔΕΣ", 540, 775, 126, WHITE, z=0.86 + 0.14 * a, alpha=a)
                 say(fr, "ΤΟ ΜΑΤΣ;", 540, 952, 174, LIME, z=0.86 + 0.14 * a, alpha=a)
             self.subtitles(fr, t)
-            if t < 36.63:
-                bigball(fr, t - 36.32)
+            if u < 0.31:
+                bigball(fr, u)
             return fr.convert("RGB")
         dim = {
-            1: 0.59,
-            2: 0.54,
-            3: 0.17,
-            4: 0.74,
-            5: 0.36,
-            6: 0.52,
+            0: 0.13,
+            2: 0.74,
+            3: 0.22,
+            4: 0.48,
+            5: 0.12,
+            6: 0.58,
             13: 0.67,
             16: 0.73,
             17: 0.54,
         }.get(i, 0)
         fr = backdrop(key, focus, zoom, u, dim)
-        if i in (0, 3, 5, 6, 17, 20):
+        if i in (0, 1, 4, 6, 17, 20):
             fr = helix(
                 fr,
                 t,
-                1190 if i in (0, 3, 20) else 695,
-                0.32 if i in (0, 3, 17, 20) else 0.72,
+                1190 if i in (0, 1, 20) else 695,
+                0.32 if i in (0, 1, 17, 20) else 0.72,
             )
         particles(fr, t)
         if i < 7:
@@ -404,6 +410,24 @@ class Derby(Hybrid):
         place(fr, self.logo, 222, 125)
         z = ease_in(u / 0.35)
         if i == 0:
+            place(fr, crest(0, 240), 540, 823, 1 + 0.21 * math.exp(-9 * u), rot=4)
+            say(fr, "Η ΠΑΦΟΣ", 540, 1054, 208, BLUE, rot=4, z=0.92 + 0.08 * z)
+            q = ease_in((u - 0.34) / 0.32)
+            say(fr, "ΒΓΗΚΕ", 540, 1212, 126, WHITE, z=0.77 + 0.23 * q, alpha=q, rot=4)
+            q = ease_in((u - 0.78) / 0.31)
+            say(
+                fr,
+                "ΕΥΡΩΠΗ…",
+                540,
+                1419,
+                266,
+                LIME,
+                w=887,
+                z=1.25 - 0.25 * q,
+                alpha=q,
+                rot=4,
+            )
+        elif i == 1:
             lay = Image.new("RGBA", fr.size)
             d = ImageDraw.Draw(lay)
             for k in range(50):
@@ -413,9 +437,6 @@ class Derby(Hybrid):
                 d.line((x, y, x - 3, y + 13), fill=WHITE + (a,), width=3)
             fr.alpha_composite(lay)
             place(fr, flare(335, 690, BLUE), 505, 580, 1, 0.29)
-            place(
-                fr, tag("ΕΥΡΩΠΑΪΚΟΣ «ΕΜΦΥΛΙΟΣ»", 41, WHITE), 540, 1550, 0.91 + 0.09 * z
-            )
             # Matched angle, opposing entrances
             for j, (s, y, c) in enumerate(zip(TEAM, [1055, 1295], COLORS)):
                 p = ease_in((u - j * 0.29) / 0.37)
@@ -431,27 +452,12 @@ class Derby(Hybrid):
                 0.87 + 0.13 * z,
                 4,
             )
-        elif i == 1:
-            chronograph(fr, t, "60′", y=703)
-            say(fr, "ΟΛΑ ΙΣΑ", 540, 1282, 194, LIME, z=0.83 + 0.17 * z)
         elif i == 2:
-            say(fr, "5", 500, 750, 952, LIME, w=765, f=1, z=0.83 + 0.17 * z, slant=0.12)
-            place(fr, tag("ΛΕΠΤΑ ΜΕΤΑ", 85, WHITE), 551, 1180, 0.79 + 0.21 * z, rot=6)
-        elif i == 3:
-            say(fr, "ΓΡΑΦΤΗΚΕ", 540, 1033, 156)
-            say(
-                fr,
-                "ΙΣΤΟΡΙΑ",
-                540,
-                1270,
-                292,
-                LIME,
-                w=879,
-                z=0.78 + 0.22 * ease_in((u - 0.42) / 0.26),
-            )
-        elif i == 4:
             location(fr, u)
-        elif i in (5, 6):
+        elif i == 3:
+            say(fr, "ΓΙΑ ΠΡΩΤΗ", 540, 1078, 175, WHITE, z=0.88 + 0.12 * z)
+            say(fr, "ΦΟΡΑ", 540, 1310, 307, LIME, z=0.83 + 0.17 * z)
+        elif i == 4:
             for j, x in enumerate((302, 778)):
                 place(
                     fr,
@@ -464,6 +470,12 @@ class Derby(Hybrid):
             place(fr, tag("1ος  ΚΥΠΡΙΑΚΟΣ", 49, LIME), 540, 973, rot=3)
             say(fr, "«ΕΜΦΥΛΙΟΣ»", 540, 1152, 226, WHITE, w=940)
             say(fr, "ΣΤΗΝ ΕΥΡΩΠΗ", 540, 1345, 136, GREEN, w=798)
+        elif i == 5:
+            say(fr, "2 ΟΜΑΔΕΣ", 540, 1190, 223, WHITE, z=0.88 + 0.12 * z)
+        elif i == 6:
+            place(fr, ticket(), 540, 662, 0.9 + 0.1 * z, rot=6 + 2 * math.cos(u * 2.7))
+            say(fr, "1 ΕΙΣΙΤΗΡΙΟ", 540, 1113, 208, LIME, z=0.9 + 0.1 * z)
+            say(fr, "ΓΙΑ ΤΟΥΣ 16", 540, 1315, 157, WHITE)
         elif i in (7, 11):
             place(
                 fr,
@@ -492,7 +504,10 @@ class Derby(Hybrid):
         elif i == 8:
             drawscore(fr, t, st, True, 1, 0, "51′", "ΣΕΜΕΔΟ  /  ΠΕΝΑΛΤΙ", GREEN)
         elif i == 9:
-            drawscore(fr, t, st, True, 1, 1, "84′", "ΟΡΣΙΤΣ", BLUE)
+            if u < 1.46:
+                say(fr, "84′", 540, 1180, 412, BLUE, f=1, z=0.83 + 0.17 * z)
+            else:
+                drawscore(fr, t, st + 1.46, True, 1, 1, "84′", "ΟΡΣΙΤΣ", BLUE)
         elif i == 10:
             drawscore(fr, t, st, True, 1, 1, None, "ΤΕΛΙΚΟ  •  ΓΣΠ", LIME)
         elif i == 12:
@@ -518,19 +533,49 @@ class Derby(Hybrid):
         elif i == 14:
             say(fr, "60′", 540, 1190, 431, GREEN, f=1, z=0.83 + 0.17 * z)
         elif i == 15:
-            drawscore(fr, t, st, False, 1, 1, "60′", "ΓΙΟΒΕΤΙΤΣ", GREEN)
+            if t < self.cues["same"]:
+                drawscore(fr, t, st, False, 1, 1, "60′", "ΓΙΟΒΕΤΙΤΣ", GREEN)
+            else:
+                # Match cut back to the first leg while keeping the score in place.
+                q = ease_in((t - self.cues["same"]) / 0.32)
+                for j, (loc, left, right) in enumerate(
+                    [("ΓΣΠ   •   ΤΕΛΙΚΟ", 1, 0), ("ΑΛΦΑΜΕΓΑ   •   60′", 0, 1)]
+                ):
+                    y = 1005 + j * 315
+                    x = 540 + (1 - q) * (1 - 2 * j) * 790
+                    place(fr, tag(loc, 32, COLORS[left]), x, y - 116)
+                    for dx, club in [(-260, left), (260, right)]:
+                        place(fr, crest(club, 132), x + dx, y + 14)
+                    say(fr, "1–1", x, y + 14, 171, WHITE, f=1, slant=0.045)
+
         elif i == 16:
-            clock = 60 + min(5, int(u / 0.267))
+            clock = 60 + int(
+                5
+                * min(
+                    1,
+                    max(
+                        0,
+                        (t - self.cues["clock"])
+                        / (self.changes[17] - 0.4 - self.cues["clock"]),
+                    ),
+                )
+            )
             chronograph(fr, u * 2.7, str(clock) + "′", y=738, c=BLUE)
-            place(fr, tag("+5 ΛΕΠΤΑ", 73, BLUE), 540, 1314, rot=3)
+            place(
+                fr,
+                tag("ΙΣΟΠΑΛΙΑ" if t < 37.45 else "+5 ΛΕΠΤΑ", 73, BLUE),
+                540,
+                1314,
+                rot=3,
+            )
         elif i == 17:
-            v = u - 0.74
+            v = t - self.cues["finish"]
             if v < 0:
-                place(fr, football(-4 * u, 480), 540, 704, 1.3 + 0.32 * u)
+                place(fr, football(-4 * u, 480), 540, 704, 1.14 + 0.24 * u)
             else:
                 place(fr, flare(880, 840, BLUE), 540, 740, 1, 0.48 * math.exp(-4 * v))
                 say(fr, "65′", 540, 686, 430, WHITE, f=1, z=1 + 0.6 * math.exp(-10 * v))
-            say(fr, "ΠΡΟΒΟΛΗ", 540, 1100, 146, WHITE)
+            say(fr, "ΤΖΟΝΑΘΑΝ" if v < -0.18 else "ΠΡΟΒΟΛΗ", 540, 1100, 146, WHITE)
             say(
                 fr,
                 "ΣΙΛΒΑ",
@@ -543,40 +588,34 @@ class Derby(Hybrid):
         elif i == 18:
             drawscore(fr, t, st, False, 2, 1, "65′", "ΤΖΟΝΑΘΑΝ ΣΙΛΒΑ", BLUE)
         elif i == 19:
-            if t < 33.14:
+            if t < self.cues["aggregate"]:
                 drawscore(fr, t, st, False, 2, 1, None, "ΤΕΛΙΚΟ  •  ΑΛΦΑΜΕΓΑ", LIME)
             else:
-                drawscore(fr, t, 33.14, False, 3, 2, None, "ΣΥΝΟΛΙΚΟ ΣΚΟΡ", LIME)
-                burst(fr, t - 33.14)
+                drawscore(
+                    fr,
+                    t,
+                    self.cues["aggregate"],
+                    False,
+                    3,
+                    2,
+                    None,
+                    "ΣΥΝΟΛΙΚΟ ΣΚΟΡ",
+                    LIME,
+                )
+                burst(fr, t - self.cues["aggregate"])
         elif i == 20:
-            say(fr, "Η ΠΑΦΟΣ", 540, 944, 138, BLUE)
-            say(fr, "ΣΤΟΥΣ", 304, 1190, 179, WHITE, w=432)
-            say(fr, "16", 730, 1190, 452, LIME, f=1, w=453, z=0.83 + 0.17 * z)
-            burst(fr, t - 34.52)
-        if i not in (0, 3, 7, 11, 13, 20) and not (
-            i in (1, 2, 4, 8, 9, 10, 12, 16)
-            and self.times[bisect.bisect_right(self.times, t) - 1] < st
-        ):
+            place(fr, ticket(True), 540, 1126, 0.9 + 0.1 * z, rot=5 + math.sin(3 * u))
+            place(fr, tag("ΣΤΟΥΣ 16!", 53, LIME), 540, 1370, 0.92 + 0.08 * z, rot=5)
+            burst(fr, u)
+        if i not in (0, 2, 3) and (i != 1 or t >= self.times[1]):
             self.subtitles(fr, t)
         # Light leaks on hard cuts and three foreground transitions.
-        for at in (
-            1.45,
-            3.43,
-            4.68,
-            6.26,
-            12.4,
-            13.46,
-            15.38,
-            20.33,
-            23.81,
-            24.86,
-            27.36,
-            29.7,
-            30.34,
-            31.42,
-            33.14,
-            34.55,
-        ):
+        for at in [
+            *self.changes[1:],
+            self.cues["aggregate"],
+            self.cues["finish"],
+            self.cues["same"],
+        ]:
             dt = t - at
             if -0.09 < dt < 0.20:
                 k = math.exp(-19 * abs(dt))
@@ -584,10 +623,10 @@ class Derby(Hybrid):
                     fr, Image.new("RGBA", fr.size, (160, 239, 255)), 0.26 * k
                 )
                 place(fr, flare(1536, 1440, BLUE), 45 + dt * 3200, 760, 1, 0.68 * k)
-        for at in (6.26, 12.4, 31.42):
+        for at in (self.changes[2], self.changes[7], self.changes[19]):
             if abs(t - at) < 0.137:
                 wides(fr, t - at)
-        for at in (8.65, 18.74, 36.32):
+        for at in (self.changes[4], self.changes[11], self.t_end):
             if abs(t - at) < 0.31:
                 bigball(fr, t - at)
         return fr.convert("RGB")
@@ -648,7 +687,7 @@ def render(edit):
             "-bufsize",
             "24M",
             "-af",
-            "alimiter=limit=0.82:attack=5:release=86:level=false:latency=1",
+            "volume=0.09dB,alimiter=limit=0.82:attack=5:release=86:level=false:latency=1",
             "-c:a",
             "aac",
             "-b:a",
@@ -674,32 +713,8 @@ if __name__ == "__main__":
     if "--preview" in sys.argv:
         sheet(
             edit,
-            [
-                0.95,
-                2.4,
-                4.1,
-                5.75,
-                8,
-                9.7,
-                11.63,
-                13,
-                14.4,
-                16.75,
-                18.12,
-                19.5,
-                21.8,
-                22.72,
-                24.46,
-                26.24,
-                28.27,
-                29.43,
-                29.98,
-                30.96,
-                32.63,
-                33.88,
-                35.55,
-                39.89,
-            ],
+            [(a + b) / 2 for a, b in zip(edit.changes, edit.changes[1:])]
+            + [48.9, 50.7, 51.9],
             Path(CACHE) / "sample.jpg",
         )
     else:

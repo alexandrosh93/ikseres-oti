@@ -12,6 +12,10 @@ from make_hybrid import sfx_notify, sfx_click
 def mix(cfg, target):
     rng = np.random.default_rng(16)
     np.random.seed(2)
+    times = [s[0] for s in cfg["shots"]]
+    cues = cfg["cues"]
+    pulse, finish, end = cues["clock"], cues["finish"], times[-1]
+    tap = cues["follow"] + 0.75
     n = round(SR * cfg["duration"])
     t = np.arange(n) / SR
     bed = np.zeros((n, 2))
@@ -75,15 +79,15 @@ def mix(cfg, target):
         )
 
     # F minor, Db major, Ab major, Eb major. Wide, slowly detuned strings.
-    for i in range(21):
+    for i in range(int(cfg["duration"] / 2) + 1):
         chords = [
             (43.654, [174.61, 207.65, 261.63, 392]),
             (34.648, [138.59, 174.61, 207.65, 261.63]),
             (51.91, [207.65, 261.63, 311.13, 392]),
             (38.89, [155.56, 196, 233.08, 349.23]),
         ]
-        root, notes = chords[(i if i < 14 else i - 1) % 4]
-        if i == 14:
+        root, notes = chords[i % 4]
+        if pulse < 0.36 + 2 * i < finish - 0.4:
             continue
         at = 0.36 + 2 * i
         s = t[: int(SR * 2.7)]
@@ -112,12 +116,12 @@ def mix(cfg, target):
                 )
         for j in (0, 0.75, 1, 1.5):
             add(at + j, np.tanh(1.4 * synth(root, s)) * env(s, 0.018, 5), 0.26, 0, bed)
-    for k in range(82):
+    for k in range(int(cfg["duration"] * 2)):
         at = 0.36 + 0.5 * k
-        if at < 6.2 or 27.1 < at < 29.3 or at > 36.2:
+        if at < times[3] or pulse - 0.45 < at < finish or at > end:
             continue
         s = t[:24000]
-        if not k % 2 or at > 18.6:
+        if not k % 2 or at > times[11]:
             add(
                 at,
                 np.sin(2 * pi * (56 * s + 3 * (1 - np.exp(-50 * s))))
@@ -135,9 +139,9 @@ def mix(cfg, target):
                     (-1) ** j * 0.6,
                     bed,
                 )
-        for j in range(2 if at < 22 else 4):
+        for j in range(2 if at < times[13] else 4):
             add(
-                at + 0.5 * j / (2 if at < 22 else 4),
+                at + 0.5 * j / (2 if at < times[13] else 4),
                 noise(s, 7500, 14300) * env(s, 0.001, 58),
                 0.031 * (-0.42 * (j % 2) + 1),
                 0.6 * (-1) ** k,
@@ -153,16 +157,17 @@ def mix(cfg, target):
         swell = np.zeros(n)
         for at, amp in [
             (0, 0.75),
-            (4.75, 0.65),
-            (12.4, 0.65),
-            (13.54, 0.9),
-            (15.58, 0.85),
-            (20.54, 1),
-            (22.42, 0.8),
-            (25.36, 1.4),
-            (29.7, 1.8),
-            (31.48, 1),
-            (34.58, 1.1),
+            (times[1], 0.6),
+            (times[4], 0.65),
+            (times[7], 0.65),
+            (times[8], 0.9),
+            (times[9] + 1.46, 0.85),
+            (times[12], 1),
+            (times[13], 0.8),
+            (times[15], 1.4),
+            (finish, 1.8),
+            (times[18], 1.1),
+            (times[20], 1.2),
         ]:
             s = np.maximum(t - at, 0)
             swell += env(s, 0.17, 0.94) * amp
@@ -172,59 +177,60 @@ def mix(cfg, target):
         bed[:, (sign + 1) // 2] += 0.073 * air * (0.19 + swell)
     bed *= np.interp(
         t,
-        [0, 3.3, 5, 12, 20, 26.8, 27.47, 28.93, 29.3, 30.2, 36.16, 36.45, 40.5, 41.42],
-        [0.67, 0.46, 0.74, 0.7, 0.76, 0.76, 0.08, 0, 0.05, 0.95, 0.93, 0.35, 0.32, 0],
+        [
+            0,
+            1.52,
+            1.94,
+            3.8,
+            14,
+            24,
+            33,
+            pulse - 0.4,
+            pulse + 0.35,
+            times[17] - 0.18,
+            finish - 0.29,
+            finish + 0.15,
+            end - 0.2,
+            end + 0.1,
+            cfg["duration"] - 1,
+            cfg["duration"] - 0.1,
+        ],
+        [
+            0.65,
+            0.25,
+            0.79,
+            0.57,
+            0.67,
+            0.73,
+            0.77,
+            0.61,
+            0.09,
+            0.01,
+            0.03,
+            0.95,
+            0.9,
+            0.36,
+            0.33,
+            0,
+        ],
     )[:, None]
-    for at in [
-        0.03,
-        1.46,
-        3.46,
-        4.7,
-        6.26,
-        8.65,
-        11,
-        12.41,
-        13.61,
-        15.57,
-        17.8,
-        18.75,
-        20.52,
-        22.4,
-        23.86,
-        25.5,
-        27.39,
-        29.71,
-        30.41,
-        31.43,
-        33.23,
-        34.59,
-        36.45,
-    ]:
-        g = 0.72 if at in (0.03, 4.7, 8.65, 18.75, 29.71, 33.23) else 0.43
-        hit(at, 49, g)
-        if at > 0.3 and at != 29.71:
-            sweep(at, 0.59 if g > 0.65 else 0.37, 0.094 if g > 0.65 else 0.05)
-    for at in [
-        1.71,
-        2.2,
-        2.7,
-        3.2,
-        3.59,
-        3.91,
-        4.2,
-        4.46,
-        6.95,
-        7.77,
-        27.48,
-        27.76,
-        28.03,
-        28.3,
-        28.56,
-        28.76,
-    ]:
-        clock(at, 0.26)
-    for at in (8.64, 18.69, 29.65, 36.31):
-        sweep(at, 0.78, 0.112, -1)
+    for i, at in enumerate(times):
+        if i == 17:
+            continue
+        g = 0.7 if i in (0, 1, 4, 6, 11, 18, 20) else 0.42
+        hit(max(0.03, at), 49, g)
+        if i:
+            sweep(at, 0.55 if g > 0.65 else 0.37, 0.094 if g > 0.65 else 0.049)
+    for at in (times[9] + 1.46, cues["same"], finish, cues["aggregate"]):
+        hit(at, 49, 0.62)
+        sweep(at, 0.46, 0.071)
+    for at in np.linspace(pulse, times[17] - 0.4, 6):
+        clock(at, 0.28)
+    for at in (times[4], times[11], finish, end):
+        sweep(at, 0.78, 0.104, -1)
+    for at in (times[6], times[20]):
+        for j in range(3):
+            clock(at + 0.06 * j, 0.19)
     # Crossbar ring with short stereo reflections
     s = t[:SR]
     ring = sum(
@@ -232,14 +238,21 @@ def mix(cfg, target):
         for j, f in enumerate((691, 1324, 2242, 3291))
     )
     for i in range(4):
-        add(22.46 + 0.085 * i, ring, 0.115 * 0.49**i, (-1) ** i * 0.4)
-    for at in [27.5, 27.7, 28.26, 28.44]:
+        add(times[13] + 0.12 + 0.085 * i, ring, 0.115 * 0.49**i, (-1) ** i * 0.4)
+    for at in (
+        pulse + 0.1,
+        pulse + 0.3,
+        pulse + 1.02,
+        pulse + 1.21,
+        pulse + 1.88,
+        pulse + 2.06,
+    ):
         add(at, synth(61, s) * env(s, 0.012, 21), 0.34)
-    for at in [37, 38.62]:
+    for at in [cues["comment"], cues["follow"] - 0.3]:
         add(at, np.sin(2 * pi * (450 * s + 1200 * s * s)) * env(s, 0.01, 24), 0.19)
-    sweep(38.64, 0.42, 0.056)
-    add(39.68, sfx_click(), 0.48)
-    add(39.74, sfx_notify(), 0.25)
+    sweep(cues["follow"] - 0.3, 0.42, 0.056)
+    add(tap, sfx_click(), 0.48)
+    add(tap + 0.06, sfx_notify(), 0.25)
     # Match the spoken track first. Limit the final stereo master in ffmpeg.
     v = sp.check_output(
         [
