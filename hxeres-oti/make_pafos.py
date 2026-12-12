@@ -53,7 +53,7 @@ def ease_in(u):
 
 
 @lru_cache(120)
-def caption_image(words, index):
+def caption_image(words, index, accent=LIME):
     # Fit the whole line and lock its baseline while the highlight travels.
     size = 66
     while True:
@@ -69,7 +69,7 @@ def caption_image(words, index):
     x = 26
     for j, (s, w) in enumerate(zip(words, widths)):
         if index == j:
-            d.rounded_rectangle((x - 11, 13, x + w + 11, 101), 16, fill=LIME)
+            d.rounded_rectangle((x - 11, 13, x + w + 11, 101), 16, fill=accent)
         d.text((x, 78), s, font=f, fill=DARK if j == index else WHITE, anchor="ls")
         x += w + 24
     return im
@@ -318,8 +318,8 @@ def particles(fr, t):
 class Derby(Hybrid):
     """Fixed edit of one narration take. Use Hybrid's branded follow choreography."""
 
-    def __init__(self):
-        cfg = self.cfg = json.loads(CFG.read_text())
+    def __init__(self, config_path=CFG):
+        cfg = self.cfg = json.loads(config_path.read_text())
         self.tcol = cfg["team"]["color"]
         self._plates = {}
         self.intro = Intro()
@@ -354,7 +354,7 @@ class Derby(Hybrid):
         p = ease_in((t - st) / 0.155)
         place(
             fr,
-            caption_image(tuple(s.split()), i),
+            caption_image(tuple(s.split()), i, tuple(self.cfg.get("accent", LIME))),
             524,
             1560 + 17 * (1 - p),
             0.95 + 0.05 * p,
@@ -642,12 +642,13 @@ def sheet(edit, times, file, cols=4):
     out.save(file, quality=94)
 
 
-def render(edit):
-    from pafos_audio import mix
+def render(edit, output=OUT, mix=None, gain=0.09):
+    if mix is None:
+        from pafos_audio import mix
 
-    song = Path(CACHE) / "mix.wav"
+    song = Path(CACHE) / (output.stem + ".wav")
     mix(edit.cfg, song)
-    OUT.parent.mkdir(exist_ok=True)
+    output.parent.mkdir(exist_ok=True)
     proc = sp.Popen(
         [
             "ffmpeg",
@@ -687,14 +688,14 @@ def render(edit):
             "-bufsize",
             "24M",
             "-af",
-            "volume=0.09dB,alimiter=limit=0.82:attack=5:release=86:level=false:latency=1",
+            f"volume={gain}dB,alimiter=limit=0.82:attack=5:release=86:level=false:latency=1",
             "-c:a",
             "aac",
             "-b:a",
             "224k",
             "-movflags",
             "+faststart",
-            str(OUT),
+            str(output),
         ],
         stdin=sp.PIPE,
     )
