@@ -56,7 +56,8 @@ def keys(midi):
 
 
 def mix(cfg, target):
-    n = round(SR * cfg["duration"])
+    opening = cfg["opening"]
+    n = round(SR * (cfg["duration"] - opening["seconds"]))
     t = np.arange(n) / SR
     bed = np.zeros((n, 2), "f")
     fx = np.zeros_like(bed)
@@ -341,7 +342,14 @@ def mix(cfg, target):
     v *= 0.205 / raw.std()
     bed *= 0.041 / bed.std()
     music = bed + fx * 0.22
-    out = music + v[:, None]
+    # Reuse the clean line from the same take, leaving the original payoff intact.
+    lead = np.zeros((round(opening["seconds"] * SR), 2))
+    start, stop = (round(sec * SR) for sec in opening["source"])
+    phrase = raw[start:stop] * (0.205 / raw.std())
+    phrase[:120] *= np.linspace(0, 1, 120)
+    phrase[-720:] *= np.linspace(1, 0, 720)
+    lead[: len(phrase)] = phrase[:, None]
+    out = np.concatenate((lead, music + v[:, None]))
     # Round off just the highest peaks before the final broadcast limiter.
     x = out.astype("f")
     x = np.sign(x) * (

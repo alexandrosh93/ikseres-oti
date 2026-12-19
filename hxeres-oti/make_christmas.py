@@ -329,8 +329,10 @@ class Christmas:
     def __init__(self):
         self.cfg = json.loads(CFG.read_text())
         self.total = self.cfg["duration"]
+        self.opening = self.cfg["opening"]
+        self.lead_frames = round(self.opening["seconds"] * FPS)
         self.shots = self.cfg["shots"]
-        self.cuts = [a[0] for a in self.shots] + [self.total]
+        self.cuts = [a[0] for a in self.shots] + [self.total - self.opening["seconds"]]
         self.logo = Image.open(ROOT / "assets/kouponaki_logo.png").convert("RGBA")
         self.rows = self.cfg["captions"]
         for _, _, s, _, tm in self.rows:
@@ -351,8 +353,79 @@ class Christmas:
             memory(fr, t)
         return fr
 
-    def frame(self, n):
+    def cold_open(self, n):
+        # The flash of childhood resolves into the adult walk to the same gates.
+        beats = self.opening["beats"]
+        starts = [round(row[0] * FPS) for row in beats] + [self.lead_frames]
+        i = bisect.bisect_right(starts, n) - 1
         t = n / FPS
+        u = (n - starts[i]) / FPS
+        duration = (starts[i + 1] - starts[i]) / FPS
+        _, key, words, z0, z1, fx, fy = beats[i]
+        fr = backdrop([0, key, z0, z1, fx, fy, 0], duration, u, t)
+        if i < 2:
+            memory(fr, t)
+        atmosphere(fr, t, key)
+        place(fr, self.logo, 230, 130, 0.554)
+        q = ease_out(u / 0.19)
+        op = ease_out((duration - u) / 0.087)
+        if i < 2:
+            say(
+                fr,
+                words,
+                540,
+                1328 + 26 * (1 - q),
+                224,
+                GOLD,
+                1,
+                890,
+                op,
+                0.92 + 0.08 * q,
+            )
+        else:
+            begin, end = words.split()
+            say(
+                fr,
+                begin,
+                540,
+                1200 + 16 * (1 - q),
+                153,
+                CREAM,
+                1,
+                860,
+                op,
+                0.93 + 0.07 * q,
+            )
+            hit = ease_out((u - 0.17) / 0.16)
+            say(
+                fr,
+                end,
+                540,
+                1380 + 27 * (1 - hit),
+                210,
+                GOLD,
+                1,
+                885,
+                op * hit,
+                0.87 + 0.13 * hit,
+            )
+        flourish(fr, 1555, 188, op)
+        if i:
+            # One brief amber light leak across the left edge on each cut.
+            place(
+                fr,
+                flare(924, 1730, (255, 170, 57)),
+                93 + u * 1300,
+                700,
+                1,
+                0.50 * math.exp(-18 * u),
+            )
+        return fr.convert("RGB")
+
+    def frame(self, n):
+        if n < self.lead_frames:
+            return self.cold_open(n)
+        t = (n - self.lead_frames) / FPS
         i = bisect.bisect_right(self.cuts, t) - 1
         fr = self.scene(i, t)
         # Match the two envelopes, then the children's and parents' expressions.
@@ -397,40 +470,44 @@ if __name__ == "__main__":
     if "--preview" in sys.argv:
         sheet(
             edit,
-            [
-                0.89,
-                2.81,
-                4.24,
-                6.11,
-                7.77,
-                9.52,
-                11.86,
-                14.18,
-                16.75,
-                18.3,
-                19.5,
-                21.64,
-                22.94,
-                24.5,
-                26.31,
-                29.88,
-                31.54,
-                33.42,
-                34.92,
-                36.4,
-                37.88,
-                39.36,
-                41.51,
-                42.96,
-                43.59,
-                44.38,
-                45.21,
-                46.84,
-                49.82,
-                53.35,
+            [0, 0.5, 1.08, 1.70, 2.1]
+            + [
+                t + edit.opening["seconds"]
+                for t in [
+                    0.89,
+                    2.81,
+                    4.24,
+                    6.11,
+                    7.77,
+                    9.52,
+                    11.86,
+                    14.18,
+                    16.75,
+                    18.3,
+                    19.5,
+                    21.64,
+                    22.94,
+                    24.5,
+                    26.31,
+                    29.88,
+                    31.54,
+                    33.42,
+                    34.92,
+                    36.4,
+                    37.88,
+                    39.36,
+                    41.51,
+                    42.96,
+                    43.59,
+                    44.38,
+                    45.21,
+                    46.84,
+                    49.82,
+                    53.35,
+                ]
             ],
             ROOT / ".cache/december.jpg",
             cols=5,
         )
     else:
-        render(edit, OUT, mix, gain=1.1)
+        render(edit, OUT, mix, gain=1.0)
