@@ -1,0 +1,78 @@
+{
+  "01.jpg": {
+    "url": "https://www.apollon.com.cy/wp-content/uploads/2020/08/Apollon_Inter-1.jpg",
+    "sha256": "0a7c22b3dceab9461ce5c6b7ee9f58a1baf8497094b30ef516378cc7cc3eab1a"
+  },
+  "03.jpg": {
+    "url": "https://www.apollon.com.cy/wp-content/uploads/2020/08/Apollon_Inter-3.jpg",
+    "sha256": "fdd83067acea5fbc77f1f0fc555fd152f906507d1ebf4c007dd0371cecdbf692"
+  },
+  "06.jpg": {
+    "url": "https://www.apollon.com.cy/wp-content/uploads/2020/08/Apollon_Inter-6.jpg",
+    "sha256": "6beeff54acdbcdf8a867bbdf8ea1907a6904b127c47c9b62e9ea2aabc22f4423"
+  },
+  "10.jpg": {
+    "url": "https://www.apollon.com.cy/wp-content/uploads/2020/08/Apollon_Inter-10.jpg",
+    "sha256": "824e8ceaa36bae1b062de7bcb549c92ee806e6e3eef7f95f5d4563f55c8d6901"
+  },
+  "11.jpg": {
+    "url": "https://www.apollon.com.cy/wp-content/uploads/2020/08/Apollon_Inter-11.jpg",
+    "sha256": "03f3f6d6019b847518589505f9acfcb7541b2d9caade521a08d2dca929d90a4b"
+  },
+  "12.jpg": {
+    "url": "https://www.apollon.com.cy/wp-content/uploads/2020/08/Apollon_Inter-12.jpg",
+    "sha256": "758001ea7d2e39a21de2d5fc235ba48f94e131976db4047af99e2889274c8f13"
+  },
+  "13.jpg": {
+    "url": "https://www.apollon.com.cy/wp-content/uploads/2020/08/Apollon_Inter-13.jpg",
+    "sha256": "3ee1e666fac5bc585791d7c9ed507026cab874004cba8d9484cb3990b0458958"
+  },
+  "14.jpg": {
+    "url": "https://www.apollon.com.cy/wp-content/uploads/2020/08/Apollon_Inter-14.jpg",
+    "sha256": "58e930ae71aeca6267d547789008b050304fdaead01c4125967b9f4585bafd03"
+  },
+  "20.jpg": {
+    "url": "https://editorial.uefa.com/resources/0253-0e70444d0d56-bb4cbf4dd67a-1000/753895.jpeg",
+    "sha256": "27c3a73f5aa029f0ebdd9b50fc1bb2a17bfe9c6df8e0fac9c57331d39078fc46"
+  },
+  "21.jpg": {
+    "url": "https://editorial.uefa.com/resources/01d3-0e7043789f82-b7cfc86b5394-1000/jose_mourinho_fc_internazionale_milano_.jpeg",
+    "sha256": "8cbb9e97c50e7987f83e0d810d9cc95d2396e52078fc28835c6660e89e84c9fb"
+  },
+  "22.jpg": {
+    "url": "https://editorial.uefa.com/resources/01d2-0e704250b50b-cfb259376938-1000/anorthosis_famagusta_fc_players_celebrate.jpeg",
+    "sha256": "95fdb7c50a6112dce6e3a38a91918af0b71ca1aaec51d0ca627ebcec2a969395"
+  },
+  "23.jpg": {
+    "url": "https://editorial.uefa.com/resources/0253-0e7040d100c0-198e720c397b-1000/temuri_ketsbaia_s_anorthosis_can_finish_in_any_position_in_the_group.jpeg",
+    "sha256": "5c16902df0490a3017ccd0004296dcd22055270a7200e4db15cedf189431c574"
+  },
+  "25.jpg": {
+    "url": "https://editorial.uefa.com/resources/01d2-0e7026db44eb-b0f93c118c93-1000/adriano_rises_to_head_inter_in_front.jpeg",
+    "sha256": "5ed4ed6bcb36a652f969af339f2810fe71628c7a9ee78aa584e408adfd4e8aad"
+  },
+  "26.jpg": {
+    "url": "https://editorial.uefa.com/resources/01d2-0e7025f99d5f-5fee010b7391-1000/match-winner_adriano_right_is_congratulated_by_inter_coach_jose_mourinho.jpeg",
+    "sha256": "97ef022466f1ba69e2914e602db30b6124a4df18c91359acbd6bf4e3ff1b4d59"
+  },
+  "30.jpg": {
+    "url": "https://img.uefa.com/imgml/stadium/uw/62726.jpg",
+    "sha256": "d903c106ed9fd29b3535f52955dfedc86b84b93e14b94c1a458884518ac7ba09"
+  },
+  "31.jpg": {
+    "url": "https://img.uefa.com/imgml/stadium/uw/57771.jpg",
+    "sha256": "5edf97c7603e4db5d0b784383761923f3a8f08bddbea6f2b3ca292f6eb90dc61"
+  },
+  "40.jpg": {
+    "url": "https://anorthosis24.net/wp-content/uploads/2014/12/frousos.jpg",
+    "sha256": "791ebfdcc31491ec914d0b5be00aebe15ced13848d78348d80fd22a7824f755a"
+  },
+  "49.jpg": {
+    "url": "https://anorthosis24.net/wp-content/uploads/2015/11/GM0_7636.jpg",
+    "sha256": "506949cc129491be1d8d97be69325b0f57150c6d683398675523154f73184a1e"
+  },
+  "inter.png": {
+    "url": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50138.png",
+    "sha256": "cdde8798a1194d0de7fabd64a36ee09bf9736e1fd925c87c94aea4357ee172ae"
+  }
+}
