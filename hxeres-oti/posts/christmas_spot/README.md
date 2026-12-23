@@ -10,16 +10,16 @@
 
 - **Πλάνα:** δημιουργήθηκαν με το MiniMax H3 στο Movoa (768p) και είναι στον φάκελο clips. Τα πρόσωπα είναι φανταστικά. Δεν εμφανίζονται παιδιά ούτε σήματα ομάδων.
 - **Φωνή:** Alex H, ElevenLabs v4.
-- **Μουσική:** «Άγια Νύχτα» του Franz Xaver Gruber (κοινό κτήμα), σε νέα ενορχήστρωση από το spot_music.py με τα δείγματα MuseScore General (άδεια MIT).
+- **Ήχος:** μόνο φωνή και φυσικοί ήχοι, χωρίς μουσική, όπως ζήτησε ο χρήστης. Οι ήχοι προέρχονται από τα πλάνα και από τις λήψεις ήχου στον φάκελο sounds (Movoa). Η σειρά και η ένταση κάθε ήχου είναι στο πεδίο sounds του αρχείου ρυθμίσεων.
 - **Γραμματοσειρές:** EB Garamond και Inter, με [SIL Open Font License](../../fonts/EBGaramond-OFL.txt).
 
 ## Εξαγωγή
 
 ```sh
-apt-get install fluidsynth musescore-general-soundfont
-pip install numpy scipy pillow opencv-python-headless mido
+pip install numpy scipy pillow opencv-python-headless
 python3 make_christmas_spot.py --preview
 python3 make_christmas_spot.py
+python3 make_christmas_spot.py --sound --remux   # μόνο ο ήχος, χωρίς νέο render της εικόνας
 ```
 
 Η λήψη της φωνής μένει στο .cache, εκτός Git. Σε νέο μηχάνημα η εξαγωγή καλεί ξανά το ElevenLabs (περίπου 240 credits).

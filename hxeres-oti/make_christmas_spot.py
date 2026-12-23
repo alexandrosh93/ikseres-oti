@@ -2,9 +2,10 @@
 
     python3 make_christmas_spot.py --preview      contact sheet in .cache/spot.jpg
     python3 make_christmas_spot.py                ../videos/kouponaki_christmas_spot.mp4 (and _mobile)
+    python3 make_christmas_spot.py --sound --remux   only the sound, under the picture already rendered
 
 One football is passed around Cyprus and ends up as the ball of the logo. The live-action clips are in
-posts/christmas_spot/clips, the cut is in configs/christmas_spot.json, the score is written to picture in spot_music.py.
+posts/christmas_spot/clips, the cut and the sound events are in configs/christmas_spot.json. There is no music.
 """
 import json
 import math
@@ -18,6 +19,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy.io import wavfile
+from scipy.signal import butter, sosfilt
 
 from eleven_tts import one_take
 from make_video import H, W, ease, ease_out, place, with_alpha
@@ -294,57 +296,68 @@ def load(cmd):
     return np.frombuffer(raw, "f4").reshape(-1, 2).copy()
 
 
+def loudest(x):
+    """RMS of the loudest 0.3 s, so that a level in the config means the same for a thud and for laughter."""
+    k = round(0.3 * SR)
+    p = np.concatenate([[0], np.cumsum((x ** 2).mean(1))])
+    return math.sqrt(max(1e-10, (p[k:] - p[:-k]).max() / k)) if len(x) > k else math.sqrt((x ** 2).mean() + 1e-10)
+
+
 def soundtrack(spot, target):
-    from spot_music import score
+    """Voice in front, natural sound around it. No music, as the user asked."""
     n = TOTAL * SR
-    song = CACHE / "spot_music.wav"
-    if not song.exists() or song.stat().st_mtime < (ROOT / "spot_music.py").stat().st_mtime:
-        wavfile.write(song, SR, score(float(TOTAL)))
-    music = wavfile.read(song)[1][:n].astype("f")
-    voice, foley, talk = np.zeros((n, 2), "f"), np.zeros((n, 2), "f"), np.zeros(n, "f")
+    voice, scene, talk = np.zeros((n, 2), "f"), np.zeros((n, 2), "f"), np.zeros(n, "f")
     for line, (clip, words) in zip(CFG["lines"], spot.take):
         i = round(line["at"] * SR)
         voice[i:i + len(clip)] += clip[: n - i, None]
-        talk[i + round((words[0][1] - 0.18) * SR):i + round((words[-1][2] + 0.12) * SR)] = 1
+        talk[i + round((words[0][1] - 0.12) * SR):i + round((words[-1][2] + 0.08) * SR)] = 1
     wavfile.write(CACHE / "spot_vo.wav", SR, voice)
     voice = load(["-i", str(CACHE / "spot_vo.wav"), "-af",
                   "highpass=f=75,equalizer=f=3200:t=q:w=1.1:g=1.5,acompressor=threshold=0.09:ratio=2.4:attack=8:release=110:makeup=2"])[:n]
     voice *= 0.165 / np.sqrt((voice[talk > 0] ** 2).mean())
-    k = round(0.22 * SR)
+    k = round(0.24 * SR)
     duck = np.convolve(np.pad(talk, k, mode="edge"), np.hanning(k) / np.hanning(k).sum(), "same")[k:-k]
-    for i, s in enumerate(CFG["shots"]):
-        end = CFG["shots"][i + 1]["at"] if i + 1 < len(CFG["shots"]) else TOTAL
-        m = s["map"]
-        pos = s["at"]
-        for (t0, p0), (t1, p1) in zip(m, m[1:]):
-            v = (p1 - p0) / (t1 - t0)
-            if v > 1.6:                                                    # no sound under the fast ramp
-                continue
-            a = load(["-ss", str(p0), "-t", str(p1 - p0 + 0.12), "-i", str(CLIPS / f"{s['clip']}.mp4"), "-vn",
-                      "-af", f"atempo={max(0.5, v)},highpass=f=60"])
-            i0 = round((pos + t0) * SR)
-            a = a[: min(n, round(min(end, pos + t1) * SR) + round(0.1 * SR)) - i0]
-            f = round(0.05 * SR)
-            a[:f] *= np.linspace(0, 1, f)[:, None]
-            a[-2 * f:] *= np.linspace(1, 0, 2 * f)[:, None]
-            foley[i0:i0 + len(a)] += a * s["foley"]
+    for s in CFG["sounds"]:
+        a = load(["-ss", str(s["from"]), "-t", str(s["dur"]), "-i", str(CLIPS.parent / s["file"]), "-vn", "-af", "highpass=f=55"])
+        a *= 10 ** (s["level"] / 20) / loudest(a)
+        fi, fo = round(s.get("in", 0.03) * SR), round(s.get("out", 0.12) * SR)
+        a[:fi] *= np.linspace(0, 1, fi)[:, None]
+        a[-fo:] *= (np.cos(np.linspace(0, PI, fo)) * 0.5 + 0.5)[:, None]
+        i = round(s["at"] * SR)
+        a = a[: n - i]
+        g = 1 - s.get("duck", 0.55) * duck[i:i + len(a)]
+        scene[i:i + len(a)] += a * g[:, None]
+    # a breath of night air ties the cuts together, so no cut falls into digital silence
+    rng = np.random.default_rng(24)
+    air = sosfilt(butter(1, [120, 900], fs=SR, btype="bandpass", output="sos"), rng.standard_normal((n, 2)), axis=0)
     t = np.arange(n) / SR
-    foley *= (np.interp(t, [0, CARD, CARD + 1.6, TOTAL], [1, 1, 0.12, 0]) * (1 - 0.45 * duck))[:, None]
-    foley *= 0.5
-    music *= ((1 - 0.5 * duck) * 0.62)[:, None]
-    mix = voice + music + foley
-    # logo landing: a small, tuned thump
-    s = np.arange(round(0.5 * SR)) / SR
-    hit = np.sin(2 * PI * (58 * s + 2.2 * (1 - np.exp(-40 * s)))) * np.exp(-9 * s) * np.minimum(1, s / 0.003) * 0.28
+    scene += (air / air.std() * 0.0035 * np.interp(t, [0, 0.4, TOTAL - 1, TOTAL], [0, 1, 1, 0])[:, None]).astype("f")
+    # the ball lands in the logo
+    s = np.arange(round(0.4 * SR)) / SR
+    hit = np.sin(2 * PI * (62 * s + 2.4 * (1 - np.exp(-45 * s)))) * np.exp(-12 * s) * np.minimum(1, s / 0.002) * 0.26
     i = round((CARD + 1.42) * SR)
-    mix[i:i + len(hit)] += hit[:, None]
+    scene[i:i + len(hit)] += hit[:, None]
+    mix = voice + scene
+    mix[-round(0.5 * SR):] *= np.linspace(1, 0, round(0.5 * SR))[:, None]
     wavfile.write(CACHE / "spot_raw.wav", SR, mix.astype("f"))
-    r = sp.run(["ffmpeg", "-hide_banner", "-i", str(CACHE / "spot_raw.wav"), "-af", "ebur128", "-f", "null", "-"],
-               capture_output=True, text=True).stderr
-    lufs = float(r.rsplit("I:", 1)[1].split()[0])
+    wavfile.write(CACHE / "spot_scene.wav", SR, scene.astype("f"))
+    gain = 0.0
+    for _ in range(4):                                                     # the limiter eats a little: close in on the target
+        flt = f"volume={gain}dB,alimiter=limit=0.84:attack=4:release=90:level=false:latency=1"
+        r = sp.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(CACHE / "spot_raw.wav"), "-af",
+                    flt + ",ebur128=framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr
+        gain += CFG["loudness"] - float(r.rsplit("I:", 1)[1].split()[0])
     sp.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(CACHE / "spot_raw.wav"), "-af",
-            f"volume={CFG['loudness'] - lufs + 2.3}dB,alimiter=limit=0.84:attack=4:release=90:level=false:latency=1",
-            "-c:a", "pcm_s24le", str(target)], check=True)
+            f"volume={gain}dB,alimiter=limit=0.84:attack=4:release=90:level=false:latency=1", "-c:a", "pcm_s24le", str(target)], check=True)
+
+
+def remux():
+    """New sound under the picture that is already rendered."""
+    for f, rate in ((OUT, "224k"), (OUT.with_name(OUT.stem + "_mobile.mp4"), "160k")):
+        tmp = f.with_name(f.stem + "_new.mp4")
+        sp.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(f), "-i", str(CACHE / "spot.wav"), "-map", "0:v", "-map", "1:a",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", rate, "-movflags", "+faststart", str(tmp)], check=True)
+        tmp.replace(f)
 
 
 SPOT = None
@@ -384,6 +397,8 @@ if __name__ == "__main__":
             take = one_take([l["text"] for l in CFG["lines"]], CFG["elevenlabs_voice"], CFG["elevenlabs_model"],
                             CFG["elevenlabs_settings"], language="el")
         soundtrack(Voice, CACHE / "spot.wav")
+        if "--remux" in sys.argv:
+            remux()
         sys.exit()
     SPOT = Spot()
     if "--preview" in sys.argv:
